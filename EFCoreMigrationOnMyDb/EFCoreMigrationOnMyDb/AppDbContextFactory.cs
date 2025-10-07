@@ -9,20 +9,23 @@ namespace EFCoreMigrationOnMyDb
     {
         public AppDbContext CreateDbContext(string[] args)
         {
-            // فایل تنظیمات و User Secrets رو می‌خونه
+            // بارگذاری فایل appsettings.json و User Secrets
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddUserSecrets<Program>(optional: true)
                 .Build();
 
-            // Connection String از تنظیمات خونده میشه
+            // خواندن Connection String
             var connectionString = configuration.GetConnectionString("SqlServer")
-                                   ?? "Server=(localdb)\\MSSQLLocalDB;Database=[My Db];Trusted_Connection=True;TrustServerCertificate=True;";
+                                   ?? "Server=(localdb)\\MSSQLLocalDB;Database=MyDb;Trusted_Connection=True;TrustServerCertificate=True;"
+;
 
+            // ساخت DbContextOptions
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
             optionsBuilder.UseSqlServer(connectionString);
 
+            // برگرداندن DbContext آماده
             return new AppDbContext(optionsBuilder.Options);
         }
     }

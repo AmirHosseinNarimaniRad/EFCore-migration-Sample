@@ -6,53 +6,25 @@ namespace EFCoreMigrationOnMyDb
 {
     public class AppDbContext : DbContext
     {
-        public DbSet<ProjectManagementData> ProjectManagementDatas { get; set; }
+        public DbSet<ProjectManagementData> ProjectManagementData { get; set; }
 
-        // ctor برای اجرای معمول
-        public AppDbContext() : base(GetOptionsFromConfig()) { }
-
-        // ctor برای EF Core tools / DI
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
-
-        private static DbContextOptions<AppDbContext> GetOptionsFromConfig()
-        {
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: true)
-                .AddUserSecrets<Program>(optional: true)
-                .Build();
-
-            var conn = configuration.GetConnectionString("SqlServer")
-                       ?? "Server=(localdb)\\MSSQLLocalDB;Database=[My Db];Trusted_Connection=True;TrustServerCertificate=True;";
-
-            var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-            optionsBuilder.UseSqlServer(conn);
-            return optionsBuilder.Options;
-        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<ProjectManagementData>(b =>
+            modelBuilder.Entity<ProjectManagementData>(entity =>
             {
-                b.ToTable("ProjectManagementData");
-                
-                // کلید اصلی — چون میخوای پارامتری باشه:
-                b.HasKey(x => x.Id);
-                b.Property(x => x.Id).ValueGeneratedNever();
+                entity.ToTable("ProjectManagementData");
 
-                b.Property(x => x.ProjectName).HasMaxLength(200);
-                b.Property(x => x.TaskName).HasMaxLength(200);
-                b.Property(x => x.AssignedTo).HasMaxLength(100);
-
-                // CreatedAt را دیتابیس هنگام INSERT مقداردهی کند
-                b.Property(x => x.CreatedAt).HasColumnType("datetime2(4)").HasDefaultValueSql("GETDATE()");
-                   
-                b.Property(x=> x.StartDate).HasColumnType("date");
-
-
-
-                // (اختیاری) اگر می‌خواهی EndDate بصورت computed در SQL باشد:
-                // b.Property(x => x.EndDate).HasComputedColumnSql("DATEADD(day, DaysRequired, StartDate)");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedNever();
+                entity.Property(e => e.ProjectName).HasMaxLength(200);
+                entity.Property(e => e.TaskName).HasMaxLength(200);
+                entity.Property(e => e.AssignedTo).HasMaxLength(100);
+                entity.Property(e => e.StartDate);
+                entity.Property(e => e.DaysRequired);
+                entity.Property(e => e.EndDate);
+                entity.Property(e => e.CreatedAt).ValueGeneratedNever();
             });
         }
     }
