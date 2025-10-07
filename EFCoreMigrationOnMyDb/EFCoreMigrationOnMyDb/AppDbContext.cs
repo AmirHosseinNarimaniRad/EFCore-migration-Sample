@@ -49,6 +49,9 @@ namespace EFCoreMigrationOnMyDb
                     .HasDefaultValueSql("GETDATE()")
                     .ValueGeneratedOnAdd();
 
+
+
+
                 // (اختیاری) اگر می‌خواهی EndDate بصورت computed در SQL باشد:
                 // b.Property(x => x.EndDate).HasComputedColumnSql("DATEADD(day, DaysRequired, StartDate)");
             });
