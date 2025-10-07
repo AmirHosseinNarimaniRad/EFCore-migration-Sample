@@ -35,7 +35,7 @@ namespace EFCoreMigrationOnMyDb
             modelBuilder.Entity<ProjectManagementData>(b =>
             {
                 b.ToTable("ProjectManagementData");
-
+                
                 // کلید اصلی — چون میخوای پارامتری باشه:
                 b.HasKey(x => x.Id);
                 b.Property(x => x.Id).ValueGeneratedNever();
@@ -45,10 +45,9 @@ namespace EFCoreMigrationOnMyDb
                 b.Property(x => x.AssignedTo).HasMaxLength(100);
 
                 // CreatedAt را دیتابیس هنگام INSERT مقداردهی کند
-                b.Property(x => x.CreatedAt)
-                    .HasDefaultValueSql("GETDATE()")
-                    .ValueGeneratedOnAdd();
-
+                b.Property(x => x.CreatedAt).HasColumnType("datetime2(4)").HasDefaultValueSql("GETDATE()");
+                   
+                b.Property(x=> x.StartDate).HasColumnType("date");
 
 
 
